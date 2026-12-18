@@ -29,6 +29,7 @@ const CreatePage = () => {
       toast.success("Note created successfully")
       navigate("/")
     } catch (error) {
+      console.log(error)
       toast.error("Failed to create note!")
     }
   }
