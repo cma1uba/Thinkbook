@@ -27,8 +27,35 @@ const NoteDetailPage = () => {
     fetchNote();
   },[id]);
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
+    if (!window.confirm("Are you sure you want to delete this note?")) return;
 
+    try {
+      await axios.delete(`http://localhost:5001/api/notes/${id}`);
+      toast.success("Note deleted");
+      navigate("/");
+    } catch (error) {
+      console.log("Error deleting the note:", error);
+      toast.error("Failed to delete note");
+    }
+  }
+  const handleSave = async () => {
+    if (!note.title.trim() || !note.content.trim()) {
+      toast.error("Please add a title or content");
+      return;
+    }
+
+    setSaving(true)
+    try {
+      await axios.put(`http://localhost:5001/api/notes/${id}`, note);
+      toast.success("Note updated successfully");
+      navigate('/')
+    } catch (error) {
+      toast.error("Failed to delete note")
+      
+    }finally {
+      setSaving(false)
+    }
   }
 
   if (loading) {
@@ -76,6 +103,12 @@ const NoteDetailPage = () => {
                 value={note.content}
                 onChange={(e) => setNote({...note, content: e.target.value})}
               />
+            </div>
+
+            <div className="card-actions justify-end">
+              <button className="btn btn-primary" disabled={saving} onClick={handleSave}>
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
             </div>
           </div>
         </div>
